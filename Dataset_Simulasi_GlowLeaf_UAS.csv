@@ -1,0 +1,41 @@
+DATASET SIMULASI — PROJECT UAS PEMASARAN DIGITAL CERDAS,,,,,,,,
+Analisis Performa Kampanye Digital terhadap Margin Bersih & Dampak Promo/Diskon,,,,,,,,
+"STATUS DATA: SIMULASI / SINTETIS. Seluruh angka dalam berkas ini dibangkitkan oleh program, BUKAN data transaksi nyata dari perusahaan mana pun. Wajib dinyatakan demikian di laporan.",,,,,,,,
+1. Profil skenario bisnis,,,,,,,,
+"Bisnis fiktif 'GlowLeaf Skincare' (nama rekaan): e-commerce skincare direct-to-consumer di Indonesia, mata uang Rupiah (IDR). 20 SKU dalam 5 kategori (Cleanser, Toner, Serum, Moisturizer, Sunscreen). Periode data: 1 Januari – 30 Juni 2026 (181 hari).",,,,,,,,
+"Sembilan kampanye/kanal: Paid Search (2), Paid Social (3), Influencer (1), Email (2), Organic (1). Ukuran data: ±6.700 pesanan, ±9.500 baris item pesanan, ±1.200 baris kampanye-harian.",,,,,,,,
+2. Cara data dibuat (jujur dan transparan),,,,,,,,
+"a) Data dibangkitkan dengan skrip Python (numpy, seed acak 2026) menurut parameter yang tercantum di tabel 'Parameter generator' di bawah. Angka CPC, CTR, CVR, rasio HPP, proporsi promo, serta tingkat pembatalan/retur adalah PILIHAN penyusun untuk membuat skenario yang masuk akal; angka-angka itu BUKAN benchmark industri hasil pengukuran.",,,,,,,,
+"b) Skenario sengaja dirancang agar memuat tiga pola: (i) kampanye dengan omzet/ROAS tinggi tetapi margin bersih tipis karena diskon dalam (Social_FlashSale_Gajian), (ii) kampanye efisien (Search_Brand, Social_Retargeting, Email, Organic), (iii) kampanye lemah (Search_Generic, Social_Awareness). Pola ini adalah hasil rancangan, bukan temuan pasar. Kesimpulan analisis hanya berlaku untuk data simulasi ini.",,,,,,,,
+"c) Lapisan raw_* sengaja diberi 'kotoran' data (format tanggal campuran, variasi penulisan kanal/kampanye/status/kode promo, duplikasi, nilai kosong, teks pada kolom angka, anomali nilai) agar langkah pembersihan bermakna. Jenis dan jumlah koreksi tercatat di sheet log_pembersihan. Sheet raw_* tidak diedit; semua koreksi dilakukan di lapisan stg_*/master_*.",,,,,,,,
+3. Asumsi penyusunan data,,,,,,,,
+A1. Atribusi last-click satu hari: setiap pesanan dikaitkan ke satu kampanye pada tanggal pesanan. 'conversions' pada data kampanye = jumlah pesanan teratribusi (semua status).,,,,,,,,
+A2. Harga normal dan HPP per unit tetap sepanjang periode. Gross Sales per baris = qty × harga_normal (tidak ada perubahan harga).,,,,,,,,
+"A3. Diskon berupa persentase per kode promo, dihitung per baris item; kode promo sama untuk seluruh baris dalam satu pesanan. BUNDLE25 hanya berlaku bila total qty pesanan ≥ 2. Tidak ada stacking promo. Tabel kode promo ada di sheet master_promo.",,,,,,,,
+"A4. Status pesanan: hanya 'completed' dihitung sebagai penjualan. Pesanan 'cancelled' dan 'returned' dikeluarkan dari Gross Sales, Discount, Net Sales, dan COGS (barang dianggap kembali ke stok tanpa kerugian/biaya tambahan), namun biaya iklan yang sudah keluar tetap dihitung penuh.",,,,,,,,
+A5. Ad Spend: Paid Search/Paid Social = biaya iklan harian; Influencer = fee per periode tayang yang dibagi per hari tayang (4 periode tayang); Email = biaya pengiriman/tools pada hari kirim (Email 'impressions' = email terkirim); Organic = Rp0 (biaya produksi konten tidak dimodelkan).,,,,,,,,
+"A6. Biaya di luar cakupan: ongkos kirim, biaya admin/payment gateway/marketplace, PPN, biaya kreatif & agensi, gaji, biaya logistik retur, dan overhead lain TIDAK dimodelkan. Net Marketing Contribution bukan laba bersih perusahaan.",,,,,,,,
+"A7. Alokasi biaya iklan ke pesanan (kolom ad_cost_alloc di stg_orders): ad spend harian satu kampanye dibagi rata ke seluruh pesanan kampanye itu pada hari yang sama (semua status), sisa pembulatan ke pesanan pertama, dicatat hanya pada baris pertama tiap pesanan. Dipakai hanya agar margin bersih bisa dilihat per promo/produk; totalnya sama persis dengan ad spend (lihat validasi_rekonsiliasi). Ini asumsi alokasi, bukan data pengukuran.",,,,,,,,
+A8. Aturan pembersihan yang bersifat asumsi kerja: tanggal 'DD/MM/YYYY' dibaca hari/bulan/tahun; ad_spend negatif dianggap salah tanda (diabsolutkan); ad_spend > 5× median kampanye dianggap salah input dan diganti median kampanye; diskon kosong atau lebih besar dari nilai gross baris dihitung ulang dari aturan persentase promo. Setiap koreksi ditandai di kolom flag_koreksi (stg_campaign) dan dihitung di log_pembersihan.,,,,,,,,
+A9. Tidak ada data pribadi/pelanggan. Tidak ada merek atau perusahaan nyata yang dirujuk.,,,,,,,,
+4. Keterbatasan,,,,,,,,
+"Data sintetis tidak memuat perilaku konsumen, musiman, atau elastisitas harga yang sebenarnya. Hubungan antarvariabel sederhana dan dirancang. Jangan menggeneralisasi hasil ke bisnis nyata. Cantumkan keterbatasan ini di laporan.",,,,,,,,
+5. Struktur berkas dan alur data (Raw → Clean/Master → Looker Studio),,,,,,,,
+"raw_products, raw_campaign, raw_orders  →  master_products, master_promo, stg_campaign, stg_orders  →  mart_campaign_daily  →  Looker Studio.",,,,,,,,
+"Sumber Looker Studio yang disarankan: (1) mart_campaign_daily untuk halaman Ringkasan & Performa Kampanye; (2) stg_orders untuk halaman Promo/Diskon & Produk; (3) stg_campaign bila perlu impresi/klik. Rasio (ROAS, margin, diskon rate, CTR, CVR) JANGAN diambil dari rata-rata kolom; buat calculated field SUM/SUM seperti di data_dictionary.",,,,,,,,
+Sheet validasi_rekonsiliasi berisi total yang harus sama dengan angka di dashboard (sebagai kunci cek). Sheet pernyataan_AI berisi draf Ethical AI Clearance yang HARUS disunting dan dilengkapi kelompok.,,,,,,,,
+6. Cara memakai,,,,,,,,
+"1) Unggah berkas .xlsx ke Google Drive → buka dengan Google Sheets (formula akan terhitung ulang otomatis). 2) Di Looker Studio: Add data → Google Sheets → pilih sheet mart_campaign_daily dan stg_orders (dua sumber). 3) Pastikan tipe kolom tanggal = Date, kolom uang = Number. 4) Buat calculated field sesuai data_dictionary. 5) Atur akses dashboard 'siapa saja yang memiliki link dapat melihat'.",,,,,,,,
+,,,,,,,,
+Parameter generator (nilai yang benar-benar dipakai),,,,,,,,
+campaign_name,channel,spend_dasar_harian_Rp,CPC_Rp,CTR,CVR,tingkat_batal,tingkat_retur,bauran_promo
+Search_Brand_GlowLeaf,Paid Search,192.500,1.800,"8,5%","5,5%","6,0%","4,0%","NONE 55%, HEMAT10 25%, WELCOME15 15%, GAJIAN20 5%"
+Search_Generic_Skincare,Paid Search,330.000,3.000,"3,5%","3,6%","7,0%","5,0%","NONE 35%, HEMAT10 30%, WELCOME15 20%, GAJIAN20 15%"
+Social_FlashSale_Gajian,Paid Social,550.000,1.100,"1,8%","1,9%","12,0%","9,0%","FLASH35 85%, GAJIAN20 15%"
+Social_Retargeting_Cart,Paid Social,247.500,2.000,"2,2%","5,5%","6,0%","4,0%","HEMAT10 40%, NONE 40%, GAJIAN20 20%"
+Social_Awareness_Reels,Paid Social,275.000,900,"1,2%","1,2%","9,0%","6,0%","WELCOME15 50%, NONE 30%, HEMAT10 20%"
+Influencer_Endorse_Beauty,Influencer,495.000,1.500,"2,0%","2,4%","8,0%","5,0%","BUNDLE25 50%, HEMAT10 20%, NONE 20%, WELCOME15 10%"
+Email_Newsletter_Weekly,Email,82.500,300,"2,5%","1,2%","5,0%","3,0%","HEMAT10 50%, NONE 30%, GAJIAN20 20%"
+Email_Winback_Promo,Email,55.000,450,"3,0%","2,0%","6,0%","4,0%","WINBACK15 60%, GAJIAN20 40%"
+Organic_Instagram_Content,Organic,0,n/a (organik: klik dasar harian),"4,0%","1,6%","5,0%","3,0%","NONE 80%, HEMAT10 10%, WELCOME15 10%"
+"Catatan: CVR flash sale naik pada tanggal gajian/tanggal kembar (spend ×1,9; CVR ×1,25) dan turun di hari biasa (spend ×0,55; CVR ×0,9). Spend dasar sudah dikali faktor skala 0,55. Email dikirim Selasa & Jumat (Newsletter) dan Minggu (Winback).",,,,,,,,
